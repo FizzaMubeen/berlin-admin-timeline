@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Berlin Admin Timeline (Test Case)</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      .bet-root {
+        --paper: #eaede7;
+        --paper-line: #c9cfc3;
+        --ink: #16191c;
+        --ink-soft: #4b5561;
+        --stamp-red: #a93226;
+        --seal-blue: #2b4a6e;
+        --amber: #b8862e;
+        --card: #f4f5f1;
+        font-family:
+          "IBM Plex Sans",
+          -apple-system,
+          sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        background-image: linear-gradient(
+          var(--paper-line) 1px,
+          transparent 1px
+        );
+        background-size: 100% 42px;
+        padding: 0;
+        min-height: 100vh;
+        position: relative;
+      }
+      .bet-root * {
+        box-sizing: border-box;
+      }
+      .bet-shell {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 36px 28px 60px;
+        position: relative;
+      }
+
+      .bet-header {
+        border-bottom: 3px double var(--ink);
+        padding-bottom: 18px;
+        margin-bottom: 20px;
+        position: relative;
+      }
+      .bet-eyebrow {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        display: flex;
+        justify-content: space-between;
+      }
+      .bet-title {
+        font-family: "Archivo Expanded", "Archivo", sans-serif;
+        font-weight: 800;
+        font-size: 34px;
+        letter-spacing: -0.01em;
+        margin: 10px 0 4px;
+        text-transform: uppercase;
+      }
+      .bet-sub {
+        font-size: 14.5px;
+        color: var(--ink-soft);
+        max-width: 520px;
+        line-height: 1.5;
+      }
+
+      /* Test Case & Appointment Notice Banner */
+      .bet-notice-box {
+        background: #fff8e7;
+        border: 1.5px dashed var(--amber);
+        padding: 12px 14px;
+        margin-bottom: 24px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: #4a3800;
+      }
+      .bet-notice-box strong {
+        font-family: "IBM Plex Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .bet-form {
+        background: var(--card);
+        border: 1.5px solid var(--ink);
+        padding: 22px;
+        margin-bottom: 30px;
+      }
+      .bet-form-title {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--seal-blue);
+        margin-bottom: 16px;
+        font-weight: 600;
+      }
+      .bet-field {
+        margin-bottom: 16px;
+      }
+      .bet-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 6px;
+        color: var(--ink);
+      }
+      .bet-field input,
+      .bet-field select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1.5px solid var(--ink);
+        background: var(--paper);
+        font-family: "IBM Plex Sans", sans-serif;
+        font-size: 14.5px;
+        color: var(--ink);
+        border-radius: 0;
+      }
+      .bet-field input:focus,
+      .bet-field select:focus {
+        outline: 2px solid var(--seal-blue);
+        outline-offset: 1px;
+      }
+      .bet-grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .bet-btn {
+        width: 100%;
+        margin-top: 6px;
+        padding: 13px 16px;
+        background: var(--ink);
+        color: var(--paper);
+        border: none;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+      .bet-btn:hover {
+        background: var(--seal-blue);
+      }
+      .bet-btn:focus-visible {
+        outline: 2px solid var(--stamp-red);
+        outline-offset: 2px;
+      }
+
+      .bet-results {
+        position: relative;
+      }
+      .bet-results.bet-hidden {
+        display: none;
+      }
+
+      .bet-stamp-wrap {
+        position: absolute;
+        top: -10px;
+        right: 4px;
+        width: 108px;
+        height: 108px;
+        pointer-events: none;
+        z-index: 5;
+        opacity: 0;
+        transform: scale(2.6) rotate(-18deg);
+      }
+      .bet-stamp-wrap.bet-stamp-in {
+        animation: bet-stamp-slam 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2)
+          forwards;
+      }
+      @keyframes bet-stamp-slam {
+        0% {
+          opacity: 0;
+          transform: scale(2.6) rotate(-18deg);
+        }
+        60% {
+          opacity: 0.9;
+          transform: scale(0.92) rotate(-11deg);
+        }
+        80% {
+          transform: scale(1.04) rotate(-13deg);
+        }
+        100% {
+          opacity: 0.88;
+          transform: scale(1) rotate(-12deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bet-stamp-wrap.bet-stamp-in {
+          animation: none;
+          opacity: 0.88;
+          transform: scale(1) rotate(-12deg);
+        }
+      }
+
+      .bet-summary {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        color: var(--ink-soft);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--paper-line);
+      }
+
+      .bet-step {
+        display: grid;
+        grid-template-columns: 68px 1fr;
+        border-left: 2px solid var(--ink);
+        position: relative;
+        padding: 0 0 26px 0;
+      }
+      .bet-step:last-child {
+        border-left: 2px solid transparent;
+        padding-bottom: 4px;
+      }
+      .bet-step-num {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        color: var(--ink-soft);
+        padding-top: 2px;
+        margin-left: -1px;
+      }
+      .bet-step-num .bet-akz {
+        display: block;
+        font-size: 10px;
+        color: var(--seal-blue);
+        margin-top: 2px;
+      }
+      .bet-dot {
+        position: absolute;
+        left: -6.5px;
+        top: 4px;
+        width: 11px;
+        height: 11px;
+        background: var(--paper);
+        border: 2px solid var(--stamp-red);
+        border-radius: 50%;
+      }
+      .bet-step-body {
+        padding-left: 18px;
+        padding-bottom: 2px;
+      }
+      .bet-step-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .bet-step-title {
+        font-family: "Archivo", sans-serif;
+        font-weight: 700;
+        font-size: 17px;
+      }
+      .bet-step-deadline {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        color: var(--stamp-red);
+        font-weight: 600;
+        white-space: nowrap;
+        text-transform: uppercase;
+      }
+      .bet-step-desc {
+        font-size: 14px;
+        color: var(--ink-soft);
+        margin-top: 6px;
+        line-height: 1.55;
+      }
+      .bet-step-tip {
+        margin-top: 8px;
+        font-size: 12.5px;
+        background: var(--card);
+        border-left: 2px solid var(--amber);
+        padding: 7px 10px;
+        color: var(--ink);
+      }
+      .bet-step-link {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 12px;
+        font-family: "IBM Plex Mono", monospace;
+        color: var(--seal-blue);
+        text-decoration: none;
+        border-bottom: 1px solid var(--seal-blue);
+      }
+      .bet-step-link:hover {
+        color: var(--stamp-red);
+        border-color: var(--stamp-red);
+      }
+
+      .bet-empty {
+        font-size: 13.5px;
+        color: var(--ink-soft);
+        font-style: italic;
+        padding: 6px 2px 0;
+      }
+
+      .bet-footer {
+        margin-top: 30px;
+        padding-top: 14px;
+        border-top: 1px solid var(--paper-line);
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10.5px;
+        color: var(--ink-soft);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 520px) {
+        .bet-grid2 {
+          grid-template-columns: 1fr;
+        }
+        .bet-title {
+          font-size: 26px;
+        }
+        .bet-step {
+          grid-template-columns: 46px 1fr;
+        }
+        .bet-stamp-wrap {
+          width: 84px;
+          height: 84px;
+          right: -6px;
+        }
+      }
+    </style>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@800&family=Archivo:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="bet-root">
+      <div class="bet-shell">
+        <div class="bet-header">
+          <div class="bet-eyebrow">
+            <span>Formular Nr. 27-B (Prototype)</span
+            ><span id="bet-today"></span>
+          </div>
+          <div class="bet-title">Berlin Admin Timeline</div>
+          <div class="bet-sub">
+            Anmeldung, tax ID, health insurance, residence permit — in the right
+            order, with estimated deadlines, so nothing lapses.
+          </div>
+        </div>
+
+        <!-- Disclaimer & Appointment Notice -->
+        <div class="bet-notice-box">
+          <strong>📌 Important Notice & Disclaimer:</strong> This page is a
+          <em>test case web application</em> built to demonstrate interactive
+          timeline generation. It is
+          <strong
+            >not officially aligned with German bureaucracy or any government
+            agency</strong
+          >. All projected dates are <strong>tentative estimates</strong>.
+          Please note that
+          <strong
+            >appointments (Termine) are mandatory for almost all official
+            steps</strong
+          >
+          in Berlin (Bürgeramt, LEA, Finanzamt) and should be booked as early as
+          possible.
+        </div>
+
+        <div class="bet-form">
+          <div class="bet-form-title">§1 — Your details</div>
+          <div class="bet-grid2">
+            <div class="bet-field">
+              <label for="bet-arrival">Arrival / move-in date</label>
+              <input type="date" id="bet-arrival" />
+            </div>
+            <div class="bet-field">
+              <label for="bet-visa">Citizenship / visa type</label>
+              <select id="bet-visa">
+                <option value="eu">EU / EEA / Swiss citizen</option>
+                <option value="bluecard">
+                  Non-EU — Blue Card / skilled worker visa
+                </option>
+                <option value="general">
+                  Non-EU — other work or family visa
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="bet-field">
+            <label for="bet-employment">Employment status</label>
+            <select id="bet-employment">
+              <option value="employed">Employed (German employer)</option>
+              <option value="freelance">Freelance / self-employed</option>
+              <option value="student">Student</option>
+            </select>
+          </div>
+          <button class="bet-btn" id="bet-generate">
+            Generate my timeline
+          </button>
+        </div>
+
+        <div class="bet-results bet-hidden" id="bet-results">
+          <div class="bet-stamp-wrap" id="bet-stamp">
+            <svg viewBox="0 0 120 120" width="100%" height="100%">
+              <circle
+                cx="60"
+                cy="60"
+                r="52"
+                fill="none"
+                stroke="#A93226"
+                stroke-width="3"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="44"
+                fill="none"
+                stroke="#A93226"
+                stroke-width="1.4"
+              />
+              <path
+                id="bet-stamp-arc-top"
+                d="M 18 60 A 42 42 0 0 1 102 60"
+                fill="none"
+              />
+              <path
+                id="bet-stamp-arc-bottom"
+                d="M 102 62 A 42 42 0 0 1 18 62"
+                fill="none"
+              />
+              <text
+                font-family="IBM Plex Mono, monospace"
+                font-size="9.5"
+                font-weight="600"
+                fill="#A93226"
+                letter-spacing="1.5"
+              >
+                <textPath
+                  href="#bet-stamp-arc-top"
+                  startOffset="50%"
+                  text-anchor="middle"
+                >
+                  BEARBEITET · BERLIN
+                </textPath>
+              </text>
+              <text
+                font-family="IBM Plex Mono, monospace"
+                font-size="9.5"
+                font-weight="600"
+                fill="#A93226"
+                letter-spacing="1.5"
+              >
+                <textPath
+                  href="#bet-stamp-arc-bottom"
+                  startOffset="50%"
+                  text-anchor="middle"
+                >
+                  TEST CASE PLAN
+                </textPath>
+              </text>
+              <text
+                x="60"
+                y="57"
+                text-anchor="middle"
+                font-family="Archivo, sans-serif"
+                font-weight="700"
+                font-size="17"
+                fill="#A93226"
+              >
+                ERLEDIGT
+              </text>
+              <text
+                x="60"
+                y="72"
+                text-anchor="middle"
+                font-family="IBM Plex Mono, monospace"
+                font-size="8"
+                fill="#A93226"
+              >
+                ✓ TIMELINE
+              </text>
+            </svg>
+          </div>
+
+          <div class="bet-summary" id="bet-summary"></div>
+          <div id="bet-steps"></div>
+        </div>
+
+        <div class="bet-footer">
+          Test Case / Portfolio Concept — Not legal advice. Always confirm
+          official rules directly with the relevant Amt.
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const dateEl = document.querySelector("#bet-arrival");
+        const visaEl = document.querySelector("#bet-visa");
+        const empEl = document.querySelector("#bet-employment");
+        const btn = document.querySelector("#bet-generate");
+        const resultsEl = document.querySelector("#bet-results");
+        const stepsEl = document.querySelector("#bet-steps");
+        const summaryEl = document.querySelector("#bet-summary");
+        const stampEl = document.querySelector("#bet-stamp");
+        const todayEl = document.querySelector("#bet-today");
+
+        const today = new Date();
+        todayEl.textContent = today.toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+        dateEl.valueAsDate = today;
+
+        function fmt(d) {
+          return d.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          });
+        }
+        function addDays(base, n) {
+          const d = new Date(base);
+          d.setDate(d.getDate() + n);
+          return d;
+        }
+
+        function buildSteps(arrival, visa, emp) {
+          const steps = [];
+
+          steps.push({
+            title: "Anmeldung — register your address",
+            window: [0, 14],
+            desc: "Register your address at the Bürgeramt within 14 days of moving in. This unlocks everything else — bank account, tax ID, residence permit.",
+            tip: "APPOINTMENT REQUIRED: Book the earliest slot the moment you have a signed lease; Bürgeramt appointments fill up weeks ahead.",
+            link: "https://service.berlin.de/dienstleistung/120686/",
+          });
+
+          steps.push({
+            title: "Open a German bank account",
+            window: [0, 21],
+            desc: "Most employers and landlords expect a German IBAN. Online banks (N26, DKB) often let you open an account before Anmeldung; traditional banks usually require an in-person appointment after Anmeldung.",
+            tip: "If you need to pay a deposit or first salary lands soon, start this the same week you arrive.",
+          });
+
+          steps.push({
+            title: "Tax ID (Steuer-ID) arrives by post",
+            window: [14, 42],
+            desc: "After Anmeldung, your Steuer-ID is mailed automatically — usually within 2 to 4 weeks (tentative timeframe). Your employer or Finanzamt needs this number.",
+            tip: "If it hasn't arrived after 4 weeks, request it directly from the Bundeszentralamt für Steuern.",
+          });
+
+          steps.push({
+            title: "Set up health insurance",
+            window: [0, 28],
+            desc:
+              emp === "employed"
+                ? "Your employer will ask which public (gesetzlich) fund to enrol you with, or confirm private cover. Coverage should start from your first working day."
+                : "Choose and confirm coverage — public (gesetzlich) or private (privat) — before your visa or freelance registration appointments, both require proof of insurance.",
+            tip: "Non-EU applicants: bring the insurance confirmation letter to your residence permit appointment — it's a hard requirement.",
+          });
+
+          if (emp === "freelance") {
+            steps.push({
+              title: "Register with the Finanzamt (Freiberufler/Gewerbe)",
+              window: [7, 30],
+              desc: 'Freelancers submit the "Fragebogen zur steuerlichen Erfassung" to get a tax number for invoicing. Creative/consulting roles are usually Freiberufler; most others need a Gewerbeanmeldung first.',
+              tip: 'You can legally invoice while this is processing — just note "Steuernummer wird beantragt" on early invoices.',
+              link: "https://www.finanzamt.de",
+            });
+          }
+
+          if (emp === "employed") {
+            steps.push({
+              title: "Give your employer the missing pieces",
+              window: [0, 21],
+              desc: "Pass your Steuer-ID, health insurance provider, and (if applicable) child benefit / church tax status to payroll so your first salary is taxed correctly.",
+              tip: "Missing your Steuer-ID at payroll time means emergency tax class 6 — the highest rate — until it's corrected.",
+            });
+          }
+
+          if (visa === "bluecard" || visa === "general") {
+            steps.push({
+              title: "Book your residence permit appointment (LEA)",
+              window: [0, 7],
+              desc: "APPOINTMENT REQUIRED: Book with the Landesamt für Einwanderung as early as possible — this is usually the longest wait. Your permit must be settled before your entry visa expires.",
+              tip: "Bring: passport, biometric photo, Anmeldung confirmation, health insurance proof, and employment contract or freelance registration.",
+              link: "https://www.berlin.de/lea/",
+            });
+            steps.push({
+              title: "Attend the residence permit appointment",
+              window: [60, 120],
+              desc: "Appointments are typically scheduled 2 to 4 months out (tentative depending on slot availability). Track your visa expiry date so you're not left without valid status while waiting.",
+              tip: "If your appointment lands after your visa expires, request a Fiktionsbescheinigung to bridge the gap — ask by email in advance.",
+            });
+          }
+
+          if (emp === "student") {
+            steps.push({
+              title: "Confirm student health insurance rate",
+              window: [0, 14],
+              desc: "Public insurers offer a discounted student rate — you'll need your university enrolment confirmation (Immatrikulationsbescheinigung) to claim it.",
+              tip: "Enrol with the insurer before your university deadline; some programs won't finalise enrolment without proof of coverage.",
+            });
+          }
+
+          steps.sort((a, b) => a.window[0] - b.window[0]);
+          return steps;
+        }
+
+        function labelFor(sel) {
+          return sel.options[sel.selectedIndex].text;
+        }
+
+        function render() {
+          const arrivalVal = dateEl.value ? new Date(dateEl.value) : today;
+          const visa = visaEl.value;
+          const emp = empEl.value;
+          const steps = buildSteps(arrivalVal, visa, emp);
+
+          summaryEl.textContent = `${labelFor(visaEl)} · ${labelFor(empEl)} · arriving ${fmt(arrivalVal)} · ${steps.length} tentative steps`;
+
+          stepsEl.innerHTML = "";
+          if (!steps.length) {
+            stepsEl.innerHTML =
+              '<div class="bet-empty">No steps to show — check your selections above.</div>';
+          } else {
+            steps.forEach((s, i) => {
+              const from = fmt(addDays(arrivalVal, s.window[0]));
+              const to = fmt(addDays(arrivalVal, s.window[1]));
+              const div = document.createElement("div");
+              div.className = "bet-step";
+              div.innerHTML = `
+          <div class="bet-dot"></div>
+          <div class="bet-step-num">${String(i + 1).padStart(2, "0")}<span class="bet-akz">Akz. ${1000 + i * 7}</span></div>
+          <div class="bet-step-body">
+            <div class="bet-step-head">
+              <div class="bet-step-title">${s.title}</div>
+              <div class="bet-step-deadline">${from} – ${to} (tentative)</div>
+            </div>
+            <div class="bet-step-desc">${s.desc}</div>
+            <div class="bet-step-tip">${s.tip}</div>
+            ${s.link ? `<a class="bet-step-link" href="${s.link}" target="_blank" rel="noopener">→ official portal</a>` : ""}
+          </div>`;
+              stepsEl.appendChild(div);
+            });
+          }
+
+          resultsEl.classList.remove("bet-hidden");
+          stampEl.classList.remove("bet-stamp-in");
+          void stampEl.offsetWidth;
+          stampEl.classList.add("bet-stamp-in");
+          resultsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        btn.addEventListener("click", render);
+      });
+    </script>
+  </body>
+</html>
